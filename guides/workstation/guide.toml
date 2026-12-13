@@ -5,7 +5,7 @@ This tutorial sets up a large language model (LLM) on your own computer and conn
 
 Everything runs in containers, using Podman and Toolbx, which come preinstalled on Fedora Workstation and on Fedora Atomic desktops (Silverblue, Kinoite, and others). Nothing is installed on your host system, and the steps are the same on both.
 
-For background on the terms used here, and on the alternatives to each component, see the companion decision guide.
+For background on the terms used here, and on the alternatives to each component, see the companion [decision guide](https://github.com/gordonmessmer/build-a-local-llm-stack/blob/main/local-llm-stack-decision-guide.md).
 """
 
 # --------------------------------------------------------------------------
@@ -75,7 +75,7 @@ show_if = "goal=agent"
 [vars]
 llama_tag = "b13209"
 port = "8080"
-decision_guide = "https://github.com/OWNER/REPO/blob/main/local-llm-stack-decision-guide.md"
+decision_guide = "https://github.com/gordonmessmer/build-a-local-llm-stack/blob/main/local-llm-stack-decision-guide.md"
 
 # --------------------------------------------------------------------------
 # Profiles: values used by steps, per answer

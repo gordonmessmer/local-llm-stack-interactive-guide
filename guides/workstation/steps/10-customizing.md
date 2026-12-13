@@ -34,3 +34,7 @@ On your 24 GB GPU, you can double the context to 131072 tokens by also storing t
 ### Running the server only when you need it
 
 The server keeps the model loaded in memory while it runs. To free that memory, stop it with `systemctl --user stop llama-server`, and start it again with `systemctl --user start llama-server`. To stop it from starting automatically when you log in, remove the `[Install]` section from the service file and reload.
+
+### Other models and tools
+
+This tutorial uses one model and one way of running it, chosen to suit your hardware. The [decision guide]({{ vars.decision_guide }}) describes the alternatives at each layer: other models worth trying, other inference engines and management tools, and other coding agents and editors. It also explains how to estimate whether a model will fit your memory.
