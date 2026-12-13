@@ -156,8 +156,8 @@
     document.getElementById("link-share").href = "?" + query;
     document.getElementById("link-static").href = "paths/" + key + ".html";
     document.getElementById("link-markdown").href = "markdown/" + key + ".md";
-    if (window.addCopyButtons && navigator.clipboard) {
-      window.addCopyButtons(body);
+    if (window.preparePage) {
+      window.preparePage(body);
     }
     if (userChange) {
       liveRegion.textContent = "Tutorial updated for: " + path.label;

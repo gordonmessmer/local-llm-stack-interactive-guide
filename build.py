@@ -24,7 +24,9 @@ Markdown syntax extensions understood by the build:
                          profile (or {{ vars.field }} for shared values).
                          Unknown names are a build error.
   ::: when COND          Starts a block included only when COND is true.
-  :::                    Ends the block. Blocks may not be nested.
+  ::: details SUMMARY    Starts a collapsed explanation, shown when the reader
+                         clicks SUMMARY (an HTML <details> element).
+  :::                    Ends the innermost block. Blocks may be nested.
 
 COND is one or more space-separated terms, all of which must hold:
   question=opt1,opt2     The answer is one of the listed options.
@@ -62,10 +64,12 @@ TEMPLATES_DIR = ROOT / "templates"
 ASSETS_DIR = ROOT / "assets"
 
 VAR_RE = re.compile(r"\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}")
-BLOCK_START_RE = re.compile(r"^:::\s*when\s+(.+?)\s*$")
+BLOCK_START_RE = re.compile(r"^:::\s*(when|details)\s+(.+?)\s*$")
 BLOCK_END_RE = re.compile(r"^:::\s*$")
 VERIFY_RE = re.compile(r"<!--\s*VERIFY:")
-MD_EXTENSIONS = ["tables", "fenced_code", "toc", "sane_lists", "attr_list"]
+MD_EXTENSIONS = ["tables", "fenced_code", "toc", "sane_lists", "attr_list", "md_in_html"]
+DETAILS_OPEN = '<details markdown="1">'
+
 
 
 class BuildError(Exception):
@@ -281,27 +285,45 @@ def build_context(guide: Guide, answers: dict[str, str]) -> dict[str, str]:
 
 
 def apply_blocks(text: str, answers: dict[str, str], guide: Guide, where: str) -> str:
-    """Keep or drop '::: when' blocks. Markers work anywhere, including inside
-    code blocks and tables, so they must be on lines of their own."""
+    """Process '::: when' and '::: details' blocks.
+
+    '::: when COND' keeps its contents only when COND holds. '::: details
+    SUMMARY' wraps its contents in a collapsed <details> element. Blocks of
+    either kind may be nested. Markers work anywhere, including inside code
+    blocks and tables, so they must be on lines of their own.
+    """
     out: list[str] = []
-    include: bool | None = None  # None means "not inside a block"
+    stack: list[tuple[str, bool]] = []  # (kind, include)
+
+    def including() -> bool:
+        return all(include for _, include in stack)
+
     for lineno, line in enumerate(text.splitlines(keepends=True), 1):
         stripped = line.strip()
         start = BLOCK_START_RE.match(stripped)
         if start:
-            if include is not None:
-                raise BuildError(f"{where}:{lineno}: nested '::: when' blocks are not supported")
-            include = condition_holds(start.group(1), answers, guide, f"{where}:{lineno}")
+            kind, arg = start.groups()
+            if kind == "when":
+                holds = condition_holds(arg, answers, guide, f"{where}:{lineno}")
+                stack.append(("when", holds))
+            else:
+                stack.append(("details", True))
+                if including():
+                    summary = html.escape(arg)
+                    out.append(f"\n{DETAILS_OPEN}\n<summary>{summary}</summary>\n\n")
             continue
         if BLOCK_END_RE.match(stripped):
-            if include is None:
-                raise BuildError(f"{where}:{lineno}: ':::' without a matching '::: when'")
-            include = None
+            if not stack:
+                raise BuildError(f"{where}:{lineno}: ':::' without a matching '::: when' or '::: details'")
+            was_including = including()
+            kind, _ = stack.pop()
+            if kind == "details" and was_including:
+                out.append("\n</details>\n\n")
             continue
-        if include is None or include:
+        if including():
             out.append(line)
-    if include is not None:
-        raise BuildError(f"{where}: unterminated '::: when' block")
+    if stack:
+        raise BuildError(f"{where}: unterminated '::: {stack[-1][0]}' block")
     return "".join(out)
 
 
@@ -411,7 +433,7 @@ def write_guide(guide: Guide, out: Path) -> list[str]:
             f"# {guide.title}\n\n"
             f"**Your setup:** {label}\n\n"
             f"{status_md(guide, key)}\n\n"
-            f"{guide.intro.strip()}\n\n---\n\n{body_md}"
+            f"{guide.intro.strip()}\n\n---\n\n{body_md.replace(DETAILS_OPEN, '<details>')}"
         )
         (gdir / "markdown" / f"{key}.md").write_text(full_md, encoding="utf-8")
 

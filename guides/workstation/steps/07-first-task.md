@@ -49,12 +49,12 @@ ls
 python3 -m unittest -v
 ```
 
-### What to expect
-
+::: details What to expect
 - **The model thinks before it acts.** {{ hardware.model_name }} reasons through each step before answering or using a tool. That makes it more reliable, but each step takes a little longer.
 - **Speed.** On your hardware, expect {{ hardware.speed }} while the model writes, plus a short pause at the start of each step while it reads the conversation so far.
 - **Small, clear tasks work best.** Local models are capable, but less reliable than the largest cloud models. Break big jobs into smaller steps, and check the results.
 - **Long sessions slow down.** Each step sends the whole conversation to the model again. When a task is done, start a new session for the next one.
+:::
 
 <!-- VERIFY: Measured speed on each hardware option. -->
 

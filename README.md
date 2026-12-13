@@ -72,12 +72,23 @@ Inside a step:
   :::
   ```
 
-  Conditions are space-separated terms that must all hold: `question=a,b` (the answer is a or b) or `question!=a,b` (the answer is neither). Blocks can't be nested. Markers must be on lines of their own, and also work inside code blocks and tables, which is handy for configuration files that differ between paths.
+  Conditions are space-separated terms that must all hold: `question=a,b` (the answer is a or b) or `question!=a,b` (the answer is neither). Markers must be on lines of their own, and also work inside code blocks and tables, which is handy for configuration files that differ between paths.
+
+- Collapsed explanations keep the main flow short while keeping the detail one click away:
+
+  ```
+  ::: details What each setting does
+  | Setting | What it does |
+  ...
+  :::
+  ```
+
+  These become HTML `<details>` elements, which GitHub also renders in the Markdown output. The page offers an "Expand all explanations" button, and explanations are expanded when printing. `::: when` and `::: details` blocks can be nested inside each other.
 
 ### Style
 
 - Present one way to do each step, and explain why it suits the reader's answers. Don't present alternatives as choices; link to the decision guide for those.
-- Explain what each command does before or after it.
+- Keep the main text to what the reader does and a sentence on why. Put background, setting-by-setting explanations, and anything a reader can safely skip in a `::: details` block. Keep commands, expected output, and warnings outside them.
 - Mark anything that needs testing with `<!-- VERIFY: what to check -->`. These comments don't appear on rendered pages.
 
 ## Testing status

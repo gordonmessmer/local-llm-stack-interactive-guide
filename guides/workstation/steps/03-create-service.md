@@ -86,8 +86,7 @@ WantedBy=default.target
 <!-- VERIFY: Quadlet accepts backslash line continuations in Exec=. -->
 <!-- VERIFY: model download and loading work with DropCapability=all. -->
 
-Here's what each part does:
-
+::: details What each setting does
 | Setting | What it does |
 |---|---|
 ::: when hardware=radeon-24,radeon-32
@@ -111,3 +110,4 @@ Here's what each part does:
 | `--temp`, `--top-p`, `--top-k`, `--min-p` | The sampling settings Qwen recommends for coding. They control how the model chooses each word. |
 | `TimeoutStartSec=900` | Give the service up to 15 minutes to start, in case the image needs to be downloaded again. |
 | `WantedBy=default.target` | Start the service automatically when you log in. |
+:::

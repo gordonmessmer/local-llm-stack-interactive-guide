@@ -1,7 +1,13 @@
 +++
 title = "Create a toolbox for your coding agent"
 +++
-Your coding agent will run in a *Toolbx* container. Toolbx creates a Fedora environment that shares your home directory, network, and user account with your system, so programs in it can work on your projects as if they were installed normally. Software you install there doesn't change your host system, which makes it the standard way to add command-line tools on Atomic desktops, and works just the same on Workstation.
+Your coding agent will run in a *Toolbx* container: a Fedora environment that shares your home directory with your system, so the agent can work on your projects without anything being installed on your host.
+
+::: details More about Toolbx
+Toolbx containers share your home directory, network, and user account with your system, so programs in them work on your files as if they were installed normally. Software you install there doesn't change your host system, which makes Toolbx the standard way to add command-line tools on Atomic desktops, and it works just the same on Workstation.
+
+A toolbox is a convenience, not a security boundary: anything running in it can read and change the files in your home directory.
+:::
 
 ::: when agent=goose
 Create a toolbox named `ai`, then enter it:

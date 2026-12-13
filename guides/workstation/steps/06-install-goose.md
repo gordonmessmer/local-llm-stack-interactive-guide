@@ -9,7 +9,9 @@ sudo dnf install goose
 goose --version
 ```
 
+::: details About Goose versions
 Goose's online documentation describes the newest upstream release, which may be newer than Fedora's package, so a few options there may not apply to your version.
+:::
 
 ### Connect Goose to your model
 
@@ -41,8 +43,7 @@ Load the settings into your current terminal:
 source ~/.bashrc.d/goose-local.sh
 ```
 
-What each setting does:
-
+::: details What each setting does
 | Setting | What it does |
 |---|---|
 | `GOOSE_PROVIDER=openai`, `OPENAI_HOST` | Use Goose's OpenAI-compatible connection, pointed at your own server instead of OpenAI's. |
@@ -51,3 +52,4 @@ What each setting does:
 | `GOOSE_CONTEXT_LIMIT={{ hardware.ctx }}` | Tells Goose the size of the model's context window, so it can summarize long conversations before they overflow. It matches `--ctx-size` in the service file. |
 | `GOOSE_MODE=approve` | Ask for your approval before every action. Goose's default is to act without asking. |
 | `GOOSE_TELEMETRY_OFF=1` | Don't send usage statistics, and skip the question about it on first start. |
+:::

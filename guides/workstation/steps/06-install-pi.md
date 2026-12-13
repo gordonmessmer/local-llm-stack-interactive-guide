@@ -9,7 +9,9 @@ sudo dnf install pi-coding-agent fd-find ripgrep
 pi --version
 ```
 
+::: details Why install fd and ripgrep?
 Pi uses `fd` and `ripgrep` to find files and search code quickly. Installing them from Fedora means Pi doesn't need to download its own copies on first start.
+:::
 
 ### Connect Pi to your model
 
@@ -49,8 +51,7 @@ Enter the following, then save and exit:
 
 If you already have a `models.json`, add the `llama-cpp` entry to its `providers` instead of replacing the file.
 
-What the settings mean:
-
+::: details What each setting does
 | Setting | What it does |
 |---|---|
 | `baseUrl`, `api` | Connect to llama-server's OpenAI-compatible API. |
@@ -61,5 +62,6 @@ What the settings mean:
 | `reasoning` | Tells Pi that this model reasons before answering. |
 | `contextWindow` | The size of the model's context window. It matches `--ctx-size` in the service file. |
 | `maxTokens` | The longest reply the model may write in one turn, including its reasoning. |
+:::
 
 <!-- VERIFY: This models.json works with Pi 0.80.3 and llama-server (reasoning display, tool calls). -->

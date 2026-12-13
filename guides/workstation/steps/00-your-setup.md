@@ -12,6 +12,7 @@ Here's what you'll build, and why each part suits your system.
 | Context window | {{ hardware.ctx_label }} |
 | Coding agent | {{ agent.name }}, in a Toolbx container |
 
+::: details Why this setup suits your system
 **The model.** {{ hardware.model_why }}
 
 **Quantization.** {{ hardware.quant_why }}
@@ -21,6 +22,7 @@ Here's what you'll build, and why each part suits your system.
 **The inference engine.** llama.cpp is the most widely used engine for running models on a single computer. Its `llama-server` program loads the model onto your GPU and offers the standard OpenAI-compatible API that almost every AI tool can connect to. Running it in the container image published by the llama.cpp project gives you a current, tested build with the {{ hardware.backend }} libraries already included.
 
 **The coding agent.** {{ agent.why }}
+:::
 
 ```
 {{ agent.name }}: in a Toolbx container, with access to your projects
