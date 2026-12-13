@@ -6,7 +6,7 @@ To remove everything this tutorial set up:
 
 ```
 systemctl --user stop llama-server
-rm ~/.config/containers/systemd/llama-server.container ~/.config/containers/systemd/llm-models.volume
+rm ~/.config/containers/systemd/llama-server.container
 systemctl --user daemon-reload
 podman volume rm llm-models
 podman rmi ghcr.io/ggml-org/llama.cpp:server-rocm-{{ vars.llama_tag }}

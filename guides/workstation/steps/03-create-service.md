@@ -1,7 +1,7 @@
 +++
 title = "Create the llama-server service"
 +++
-Next, you'll describe the container in two small text files, and systemd will run it as a service for your user. This uses Podman's *Quadlet* feature: systemd starts the server when you log in, restarts it if it fails, and collects its log, just like any other service.
+Next, you'll describe the container in a small text file, and systemd will run it as a service for your user. This uses Podman's *Quadlet* feature: systemd starts the server when you log in, restarts it if it fails, and collects its log, just like any other service.
 
 Create the directory for your user's Quadlet files:
 
@@ -9,30 +9,13 @@ Create the directory for your user's Quadlet files:
 mkdir -p ~/.config/containers/systemd
 ```
 
-### A volume for models
-
-Models are stored in a Podman *volume*, a storage area that survives when the container is replaced or updated. Create `~/.config/containers/systemd/llm-models.volume`:
-
-```
-nano ~/.config/containers/systemd/llm-models.volume
-```
-
-Enter these lines, then save and exit (in nano: Ctrl+O, Enter, Ctrl+X):
-
-```ini
-[Volume]
-VolumeName=llm-models
-```
-
-### The service
-
 Create `~/.config/containers/systemd/llama-server.container`:
 
 ```
 nano ~/.config/containers/systemd/llama-server.container
 ```
 
-Enter the following:
+Enter the following, then save and exit (in nano: Ctrl+O, Enter, Ctrl+X):
 
 ```ini
 [Unit]
@@ -59,8 +42,8 @@ NoNewPrivileges=true
 # Only reachable from this computer
 PublishPort=127.0.0.1:{{ vars.port }}:8080
 
-# Store downloaded models in the volume
-Volume=llm-models.volume:/models
+# Store downloaded models in a volume
+Volume=llm-models:/models
 Environment=LLAMA_CACHE=/models
 
 # Model and settings
@@ -97,7 +80,7 @@ WantedBy=default.target
 :::
 | `DropCapability=all`, `NoNewPrivileges=true` | Remove privileges the server doesn't need. |
 | `PublishPort=127.0.0.1:{{ vars.port }}:8080` | Make the server reachable at `http://localhost:{{ vars.port }}`, but only from this computer. |
-| `Volume`, `LLAMA_CACHE` | Store downloaded models in the `llm-models` volume. |
+| `Volume`, `LLAMA_CACHE` | Store downloaded models in a Podman *volume* named `llm-models`, a storage area that Podman creates the first time the service starts. Models in the volume survive when the container is replaced or updated, so they're only downloaded once. |
 | `-hf {{ hardware.model_hf }}` | Download {{ hardware.model_name }} from Hugging Face on first start. Hugging Face is where most open models are published, and this repository has a ready-to-use GGUF conversion. |
 | `--no-mmproj` | Skip the model's image-understanding component, which a coding agent doesn't need. This saves almost 1 GB of memory. |
 | `--alias {{ hardware.model_alias }}` | The short name your coding agent uses to refer to the model. |

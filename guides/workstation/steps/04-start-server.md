@@ -1,7 +1,7 @@
 +++
 title = "Start the server and download the model"
 +++
-Tell systemd to read the new files, then start the service:
+Tell systemd to read the new file, then start the service:
 
 ```
 systemctl --user daemon-reload
