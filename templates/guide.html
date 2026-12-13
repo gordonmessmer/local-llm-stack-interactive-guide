@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#tutorial">Skip to tutorial</a>
+<header class="site-header">
+  <p class="breadcrumb"><a href="../index.html">Local LLM setup guides</a></p>
+  <h1>$title</h1>
+</header>
+<main>
+  <section class="intro">
+    $intro
+  </section>
+
+  <section class="questions" aria-labelledby="questions-heading">
+    <h2 id="questions-heading">About your setup</h2>
+    <form id="questions" novalidate></form>
+    <noscript>
+      <p>This page uses JavaScript to build your tutorial from your answers.
+      Without JavaScript, choose your setup from this list instead:</p>
+      $noscript_list
+    </noscript>
+  </section>
+
+  <p id="update-status" class="visually-hidden" aria-live="polite"></p>
+
+  <section id="tutorial" class="tutorial" tabindex="-1">
+    <div id="tutorial-placeholder" class="placeholder">
+      <p>Answer the questions above to see a step-by-step tutorial for your setup.</p>
+    </div>
+    <div id="tutorial-header" hidden>
+      <p class="your-setup"><strong>Your setup:</strong> <span id="setup-label"></span></p>
+      <div id="setup-status"></div>
+      <p class="path-links">
+        <a id="link-share" href="#">Link to this tutorial</a> ·
+        <a id="link-static" href="#">Printable page</a> ·
+        <a id="link-markdown" href="#">Markdown</a>
+      </p>
+    </div>
+    <article id="tutorial-body"></article>
+  </section>
+</main>
+<footer class="site-footer">
+  <p>Part of the local LLM guides for Fedora.
+  Questions or results? Post on <a href="https://discussion.fedoraproject.org/tag/ai-ml-sig">Fedora Discussion</a>
+  with the <code>ai-ml-sig</code> tag.</p>
+</footer>
+<script src="guide-data.js"></script>
+<script src="../assets/copy.js"></script>
+<script src="../assets/guide.js"></script>
+</body>
+</html>

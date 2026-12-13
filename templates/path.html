@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title: $label</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <p class="breadcrumb"><a href="../../index.html">Local LLM setup guides</a></p>
+  <h1>$title</h1>
+</header>
+<main>
+  <p class="your-setup"><strong>Your setup:</strong> $label</p>
+  $status
+  <p class="path-links no-print">
+    <a href="$interactive_link">Change your answers</a> ·
+    <a href="$markdown_link">Markdown</a>
+  </p>
+  <section class="intro">
+    $intro
+  </section>
+  <article class="tutorial">
+    $body
+  </article>
+</main>
+<footer class="site-footer">
+  <p>Part of the local LLM guides for Fedora.
+  Questions or results? Post on <a href="https://discussion.fedoraproject.org/tag/ai-ml-sig">Fedora Discussion</a>
+  with the <code>ai-ml-sig</code> tag.</p>
+</footer>
+<script src="../../assets/copy.js"></script>
+</body>
+</html>
