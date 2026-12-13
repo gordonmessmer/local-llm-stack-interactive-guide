@@ -19,6 +19,11 @@ assets/                       CSS and JavaScript
 .github/workflows/pages.yml   Builds and deploys to GitHub Pages
 ```
 
+Current guides:
+
+- `workstation`: a permanent setup, with llama-server as a Podman Quadlet service and a coding agent (Goose or Pi) or editor (Zed)
+- `quick-start`: a single session with RamaLama's `sandbox` command, which starts the model and a coding agent together and stops them afterward
+
 Each guide is self-contained, so more guides (for example, a team server) can be added under `guides/` and share the same build and assets.
 
 ## Building

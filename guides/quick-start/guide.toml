@@ -1,0 +1,154 @@
+title = "Try a local AI coding agent on Fedora with RamaLama"
+description = "A quick way to try a coding agent with an open-weight model on your own AMD GPU or Ryzen AI Max system, using RamaLama. One command starts a session; nothing keeps running afterward."
+intro = """
+This tutorial runs a large language model (LLM) on your own computer and gives a coding agent a task in a project directory. Once the model is downloaded, your code and prompts never leave your machine.
+
+It uses *RamaLama*, a tool from the Podman community that runs models in containers. A single RamaLama command starts the model and the agent, each in its own container, and stops them both when you finish. That makes this the quickest way to try a local coding agent. If you'd like a model that's always running in the background, or an assistant in your code editor, follow the [full workstation guide](https://gordonmessmer.github.io/local-llm-stack-interactive-guide/workstation/) instead.
+
+The steps are the same on Fedora Workstation and on Fedora Atomic desktops (Silverblue, Kinoite, and others). Nothing is installed on your host system.
+
+For background on the terms used here, and on the alternatives to each component, see the companion [decision guide](https://github.com/gordonmessmer/build-a-local-llm-stack/blob/main/local-llm-stack-decision-guide.md).
+"""
+
+# --------------------------------------------------------------------------
+# Questions
+# --------------------------------------------------------------------------
+
+[[questions]]
+id = "hardware"
+text = "What hardware will run the model?"
+help = "The model runs on your GPU. The amount of memory it can use decides which model and how much context fit."
+
+  [[questions.options]]
+  id = "radeon-24"
+  label = "AMD Radeon GPU with 24 GB"
+  description = "For example, Radeon RX 7900 XTX."
+
+  [[questions.options]]
+  id = "radeon-32"
+  label = "AMD Radeon GPU with 32 GB"
+  description = "For example, Radeon AI PRO R9700."
+
+  [[questions.options]]
+  id = "strix-64"
+  label = "AMD Ryzen AI Max with 64 GB of memory"
+  description = "Systems with Radeon 8050S or 8060S graphics, sometimes called Strix Halo."
+
+  [[questions.options]]
+  id = "strix-128"
+  label = "AMD Ryzen AI Max with 128 GB of memory"
+  description = "Systems with Radeon 8060S graphics, sometimes called Strix Halo."
+
+[[questions]]
+id = "agent"
+text = "Which coding agent would you like to try?"
+
+  [[questions.options]]
+  id = "goose"
+  label = "Goose"
+  description = "Full-featured, with extensions that connect it to other tools."
+
+  [[questions.options]]
+  id = "pi"
+  label = "Pi"
+  description = "Minimal and fast, with four core tools. Leaves the most room in the model's memory for your code."
+
+# --------------------------------------------------------------------------
+# Shared values
+# --------------------------------------------------------------------------
+
+[vars]
+ctx = "131072"
+ctx_label = "128K tokens"
+workstation_guide = "https://gordonmessmer.github.io/local-llm-stack-interactive-guide/workstation/"
+decision_guide = "https://github.com/gordonmessmer/build-a-local-llm-stack/blob/main/local-llm-stack-decision-guide.md"
+
+# --------------------------------------------------------------------------
+# Profiles: values used by steps, per answer
+# --------------------------------------------------------------------------
+
+[profiles.hardware.radeon-24]
+kind = "gpu"
+device = "Radeon GPU"
+memory = "24 GB of VRAM"
+model_name = "Qwen3.8-27B"
+model_ref = "hf://unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"
+model_quant = "Q4_K_M (4-bit)"
+model_size = "about 17 GB"
+model_why = "Qwen3.8-27B is one of the strongest open models for coding at a size that fits a 24 GB GPU. It's a dense model, which makes good use of your GPU's high memory bandwidth, and its memory-efficient design leaves room for a long context."
+quant_why = "4-bit quantization shrinks the model to about 17 GB with only a small loss in quality, so it fits entirely on your GPU alongside its context."
+ctx_why = "A 128K-token context lets the agent work with large amounts of code. To fit it on a 24 GB GPU, the context cache is stored at 8-bit precision, which halves its size (to about 4 GiB) with very little effect on quality."
+temp = "1.0"
+runtime_args = "--top-p 0.95 --top-k 20 --min-p 0.0 --no-mmproj --cache-type-k q8_0 --cache-type-v q8_0"
+sampling_desc = "the sampling settings Qwen recommends for this model with reasoning on"
+memory_expect = "around 21 to 22 GB"
+speed = "roughly 30 to 40 tokens per second"
+
+[profiles.hardware.radeon-32]
+kind = "gpu"
+device = "Radeon GPU"
+memory = "32 GB of VRAM"
+model_name = "Qwen3.8-27B"
+model_ref = "hf://unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"
+model_quant = "Q4_K_M (4-bit)"
+model_size = "about 17 GB"
+model_why = "Qwen3.8-27B is one of the strongest open models for coding at its size. It's a dense model, which makes good use of your GPU's high memory bandwidth, and your 32 GB leave room for a long context."
+quant_why = "4-bit quantization shrinks the model to about 17 GB with only a small loss in quality, leaving most of your remaining memory for context."
+ctx_why = "A 128K-token context lets the agent work with large amounts of code, and its cache (about 8 GiB) fits on your 32 GB GPU together with the model."
+temp = "1.0"
+runtime_args = "--top-p 0.95 --top-k 20 --min-p 0.0 --no-mmproj"
+sampling_desc = "the sampling settings Qwen recommends for this model with reasoning on"
+memory_expect = "around 26 to 27 GB"
+speed = "roughly 25 to 35 tokens per second"
+
+[profiles.hardware.strix-64]
+kind = "apu"
+device = "Ryzen AI Max"
+memory = "64 GB of unified memory"
+model_name = "Qwen3.6-35B-A3B"
+model_ref = "hf://ggml-org/Qwen3.6-35B-A3B-GGUF:Q4_K_M"
+model_quant = "Q4_K_M (4-bit)"
+model_size = "about 20.5 GB"
+model_why = "Qwen3.6-35B-A3B is a Mixture-of-Experts model: it holds 35 billion parameters but uses only about 3 billion for each token. Ryzen AI Max systems have lots of memory but less bandwidth than a discrete GPU, and MoE models suit that perfectly. This one is fast on your hardware and scores close to the best open models of its size on coding-agent benchmarks."
+quant_why = "4-bit quantization shrinks the model to about 20.5 GB with only a small loss in quality, leaving plenty of memory for context and for the rest of your system."
+ctx_why = "This model needs very little memory per token of context (about 20 KiB), so a 128K-token context takes only about 2.5 GiB."
+temp = "0.6"
+runtime_args = "--top-p 0.95 --top-k 20 --min-p 0.0 --no-mmproj --load-mode none"
+sampling_desc = "the sampling settings Qwen recommends for this model when coding with reasoning on"
+memory_expect = "around 24 GB"
+speed = "roughly 50 to 75 tokens per second"
+
+[profiles.hardware.strix-128]
+kind = "apu"
+device = "Ryzen AI Max"
+memory = "128 GB of unified memory"
+model_name = "Qwen3.6-35B-A3B"
+model_ref = "hf://ggml-org/Qwen3.6-35B-A3B-GGUF:Q8_0"
+model_quant = "Q8_0 (8-bit)"
+model_size = "about 37 GB"
+model_why = "Qwen3.6-35B-A3B is a Mixture-of-Experts model: it holds 35 billion parameters but uses only about 3 billion for each token. Ryzen AI Max systems have lots of memory but less bandwidth than a discrete GPU, and MoE models suit that perfectly. This one is fast on your hardware and scores close to the best open models of its size on coding-agent benchmarks."
+quant_why = "With 128 GB of memory, you can afford 8-bit quantization, which is practically indistinguishable from the original model. It's somewhat slower than 4-bit, but more accurate, especially for code."
+ctx_why = "This model needs very little memory per token of context (about 20 KiB), so a 128K-token context takes only about 2.5 GiB."
+temp = "0.6"
+runtime_args = "--top-p 0.95 --top-k 20 --min-p 0.0 --no-mmproj --load-mode none"
+sampling_desc = "the sampling settings Qwen recommends for this model when coding with reasoning on"
+memory_expect = "around 42 GB"
+speed = "roughly 40 to 55 tokens per second"
+
+[profiles.agent.goose]
+name = "Goose"
+exit = "/exit"
+why = "Goose is a full-featured coding agent, governed by the Linux Foundation's Agentic AI Foundation. It can be extended with MCP servers to connect it to other tools."
+
+[profiles.agent.pi]
+name = "Pi"
+exit = "/quit"
+why = "Pi is a deliberately minimal coding agent. Its instructions and tool definitions take under 1,000 tokens, so nearly all of the model's context is available for your code."
+
+# --------------------------------------------------------------------------
+# Paths that have been tested (path keys are shown in each static page's address)
+# --------------------------------------------------------------------------
+
+# [[tested]]
+# path = "radeon-32_goose"
+# summary = "Fedora 45 Workstation, Radeon AI PRO R9700, December 2026"
