@@ -24,9 +24,7 @@ text = "How do you want to work with the assistant?"
   [[questions.options]]
   id = "editor"
   label = "An assistant inside my code editor"
-  description = "Chat, explanations, and edits in Zed or VS Code."
-  available = false
-  note = "coming soon"
+  description = "Ask questions about your code, and have the assistant make changes, inside the Zed editor."
 
 [[questions]]
 id = "hardware"
@@ -68,6 +66,22 @@ show_if = "goal=agent"
   label = "Pi"
   description = "Minimal and fast, with four core tools. Leaves the most room in the model's memory for your code."
 
+[[questions]]
+id = "editor"
+text = "Which editor would you like to use?"
+show_if = "goal=editor"
+
+  [[questions.options]]
+  id = "zed"
+  label = "Zed"
+  description = "A fast, open-source editor with built-in support for local models."
+
+  [[questions.options]]
+  id = "vscode"
+  label = "VS Code"
+  available = false
+  note = "coming soon"
+
 # --------------------------------------------------------------------------
 # Shared values
 # --------------------------------------------------------------------------
@@ -93,15 +107,14 @@ model_hf = "unsloth/Qwen3.6-27B-GGUF:Q4_K_M"
 model_alias = "qwen3.6-27b"
 model_quant = "Q4_K_M (4-bit)"
 model_size = "about 17 GB"
-model_why = "Qwen3.6-27B is one of the strongest open models for coding agents at a size that fits a 24 GB GPU. It's a dense model, which makes good use of your GPU's high memory bandwidth, and its memory-efficient design leaves room for a long context."
+model_why = "Qwen3.6-27B is one of the strongest open models for coding at a size that fits a 24 GB GPU. It's a dense model, which makes good use of your GPU's high memory bandwidth, and its memory-efficient design leaves room for a long context."
 quant_why = "4-bit quantization shrinks the model to about 17 GB with only a small loss in quality, so it fits entirely on your GPU alongside its context."
-ctx = "65536"
-ctx_label = "64K tokens"
-extra_args = ""
-ctx_why = "A 64K-token context holds a substantial amount of code and conversation, and its cache (about 4 GiB) fits on your GPU together with the model."
+ctx = "131072"
+ctx_label = "128K tokens"
+extra_args = "--cache-type-k q8_0 --cache-type-v q8_0 "
+ctx_why = "A 128K-token context is what Qwen recommends for getting the most out of the model, and it lets your assistant work with large amounts of code. To fit it on a 24 GB GPU, the context cache is stored at 8-bit precision, which halves its size (to about 4 GiB) with very little effect on quality."
 vram_expect = "around 21 to 22 GB"
 speed = "roughly 30 to 40 tokens per second"
-sampling = "--temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0"
 
 [profiles.hardware.radeon-32]
 kind = "gpu"
@@ -115,7 +128,7 @@ model_hf = "unsloth/Qwen3.6-27B-GGUF:Q4_K_M"
 model_alias = "qwen3.6-27b"
 model_quant = "Q4_K_M (4-bit)"
 model_size = "about 17 GB"
-model_why = "Qwen3.6-27B is one of the strongest open models for coding agents at its size. It's a dense model, which makes good use of your GPU's high memory bandwidth, and your 32 GB leave room for a long context."
+model_why = "Qwen3.6-27B is one of the strongest open models for coding at its size. It's a dense model, which makes good use of your GPU's high memory bandwidth, and your 32 GB leave room for a long context."
 quant_why = "4-bit quantization shrinks the model to about 17 GB with only a small loss in quality, leaving most of your remaining memory for context."
 ctx = "131072"
 ctx_label = "128K tokens"
@@ -123,7 +136,6 @@ extra_args = ""
 ctx_why = "A 128K-token context is what Qwen recommends for getting the most out of the model's reasoning, and its cache (about 8 GiB) fits on your 32 GB GPU together with the model."
 vram_expect = "around 26 to 27 GB"
 speed = "roughly 25 to 35 tokens per second"
-sampling = "--temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0"
 
 [profiles.hardware.strix-64]
 kind = "apu"
@@ -145,7 +157,6 @@ extra_args = "--load-mode none "
 ctx_why = "This model needs very little memory per token of context (about 20 KiB), so a 128K-token context, which Qwen recommends for best results, takes only about 2.5 GiB."
 vram_expect = "around 24 GB"
 speed = "roughly 50 to 75 tokens per second"
-sampling = "--temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0"
 
 [profiles.hardware.strix-128]
 kind = "apu"
@@ -167,7 +178,16 @@ extra_args = "--load-mode none "
 ctx_why = "This model needs very little memory per token of context (about 20 KiB), so even its full 256K-token context takes only about 5 GiB."
 vram_expect = "around 44 GB"
 speed = "roughly 40 to 55 tokens per second"
-sampling = "--temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0"
+
+[profiles.goal.agent]
+reasoning_label = "On: the model reasons before it answers or acts"
+mode_args = "--temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0"
+mode_why = "The model reasons through each problem before it answers or acts. That takes longer, but makes a coding agent noticeably more reliable on multi-step tasks."
+
+[profiles.goal.editor]
+reasoning_label = "Off: the model answers right away"
+mode_args = "--reasoning off --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0 --presence-penalty 1.5"
+mode_why = "Reasoning is turned off, so the model answers right away. Editor requests are usually short, and quick answers matter more there than step-by-step reasoning. You can turn reasoning back on later."
 
 [profiles.agent.goose]
 name = "Goose"
@@ -176,6 +196,10 @@ why = "Goose is a full-featured coding agent, governed by the Linux Foundation's
 [profiles.agent.pi]
 name = "Pi"
 why = "Pi is a deliberately minimal coding agent, packaged in Fedora. Its instructions and tool definitions take under 1,000 tokens, so nearly all of the model's context is available for your code."
+
+[profiles.editor.zed]
+name = "Zed"
+why = "Zed is a fast, open-source editor with built-in support for local models. It connects directly to llama-server, with no extensions and no account, and offers both a chat panel that can make changes across your project and quick inline edits."
 
 # --------------------------------------------------------------------------
 # Paths that have been tested (path keys are shown in each static page's address)

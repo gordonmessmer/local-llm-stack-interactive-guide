@@ -10,7 +10,13 @@ Here's what you'll build, and why each part suits your system.
 | Inference engine | llama.cpp (`llama-server`), in its official {{ hardware.backend }} container |
 | Model | {{ hardware.model_name }}, {{ hardware.model_quant }}, {{ hardware.model_size }} |
 | Context window | {{ hardware.ctx_label }} |
+::: when goal=agent
 | Coding agent | {{ agent.name }}, in a Toolbx container |
+:::
+::: when goal=editor
+| Editor | {{ editor.name }} |
+:::
+| Reasoning | {{ goal.reasoning_label }} |
 
 ::: details Why this setup suits your system
 **The model.** {{ hardware.model_why }}
@@ -21,11 +27,23 @@ Here's what you'll build, and why each part suits your system.
 
 **The inference engine.** llama.cpp is the most widely used engine for running models on a single computer. Its `llama-server` program loads the model onto your GPU and offers the standard OpenAI-compatible API that almost every AI tool can connect to. Running it in the container image published by the llama.cpp project gives you a current, tested build with the {{ hardware.backend }} libraries already included.
 
+**Reasoning.** {{ goal.mode_why }}
+
+::: when goal=agent
 **The coding agent.** {{ agent.why }}
+:::
+::: when goal=editor
+**The editor.** {{ editor.why }}
+:::
 :::
 
 ```
+::: when goal=agent
 {{ agent.name }}: in a Toolbx container, with access to your projects
+:::
+::: when goal=editor
+{{ editor.name }}: your code editor
+:::
    │
    │  OpenAI-compatible API at http://localhost:{{ vars.port }}
    ▼

@@ -19,3 +19,14 @@ This points to a problem in the GPU software rather than the model. Please repor
 
 **Responses are very slow.**
 Check the log for the `offloaded ... layers to GPU` line. If not every layer is on the GPU, the model and context don't fit; lower `--ctx-size`.
+
+::: when editor=zed
+**Zed doesn't show your model.**
+Check that the server is running: `curl http://localhost:{{ vars.port }}/health` should answer `{"status":"ok"}`. Then check `~/.config/zed/settings.json`: Zed underlines mistakes when you open the file in Zed (for example, with the command palette's **zed: open settings file**). The model `name` must exactly match the `--alias` in the service file.
+
+**"Exceeds context size" errors in long conversations.**
+Start a new conversation with **Ctrl+N** in the Agent Panel. Also check that `max_tokens` in Zed's settings matches `--ctx-size` in the service file; if Zed thinks the context is larger than it is, it waits too long to summarize the conversation.
+
+**The assistant describes changes instead of making them.**
+Check that the **Write** profile is selected at the bottom of the Agent Panel. The Ask and Minimal profiles can't change files.
+:::

@@ -1,5 +1,6 @@
 +++
 title = "Create a toolbox for your coding agent"
+when = "goal=agent"
 +++
 Your coding agent will run in a *Toolbx* container: a Fedora environment that shares your home directory with your system, so the agent can work on your projects without anything being installed on your host.
 

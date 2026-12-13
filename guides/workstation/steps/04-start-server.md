@@ -46,7 +46,10 @@ curl http://localhost:{{ vars.port }}/v1/chat/completions \
   -d '{"model": "{{ hardware.model_alias }}", "messages": [{"role": "user", "content": "What is 17 times 6? Answer with just the number."}]}'
 ```
 
-The answer comes back as JSON. Look for `"content":"102"`. You'll also see a `reasoning_content` field: {{ hardware.model_name }} reasons through a problem before it answers, which makes it more accurate.
+The answer comes back as JSON. Look for `"content":"102"`.
+::: when goal=agent
+You'll also see a `reasoning_content` field: {{ hardware.model_name }} reasons through a problem before it answers, which makes it more accurate.
+:::
 
 You can also chat with the model in a web browser at **http://localhost:{{ vars.port }}**. llama-server includes a simple chat page, which is handy for quick tests.
 

@@ -53,7 +53,7 @@ Exec=-hf {{ hardware.model_hf }} \
      --ctx-size {{ hardware.ctx }} {{ hardware.extra_args }}\
      --n-gpu-layers all \
      --flash-attn on \
-     {{ hardware.sampling }}
+     {{ goal.mode_args }}
 
 [Service]
 TimeoutStartSec=900
@@ -85,12 +85,21 @@ WantedBy=default.target
 | `--no-mmproj` | Skip the model's image-understanding component, which a coding agent doesn't need. This saves almost 1 GB of memory. |
 | `--alias {{ hardware.model_alias }}` | The short name your coding agent uses to refer to the model. |
 | `--ctx-size {{ hardware.ctx }}` | Reserve memory for a {{ hardware.ctx_label }} context window. |
+::: when hardware=radeon-24
+| `--cache-type-k q8_0 --cache-type-v q8_0` | Store the context cache at 8-bit precision, which halves its size with very little effect on quality. This is what lets a 128K-token context fit on your GPU alongside the model. |
+:::
 | `--n-gpu-layers all` | Run the entire model on the GPU. |
 ::: when hardware=strix-64,strix-128
 | `--load-mode none` | Load the whole model into memory at startup, instead of reading it from disk on demand. This is much faster on Ryzen AI Max systems. |
 :::
 | `--flash-attn on` | Use flash attention, a faster and more memory-efficient way of computing attention. |
-| `--temp`, `--top-p`, `--top-k`, `--min-p` | The sampling settings Qwen recommends for coding. They control how the model chooses each word. |
+::: when goal=editor
+| `--reasoning off` | Answer right away, without reasoning first. Editor requests are usually short, and quick answers matter more there. |
+| `--temp`, `--top-p`, `--top-k`, `--min-p`, `--presence-penalty` | The sampling settings Qwen recommends when reasoning is off. They control how the model chooses each word. |
+:::
+::: when goal=agent
+| `--temp`, `--top-p`, `--top-k`, `--min-p` | The sampling settings Qwen recommends for coding with reasoning. They control how the model chooses each word. |
+:::
 | `TimeoutStartSec=900` | Give the service up to 15 minutes to start, in case the image needs to be downloaded again. |
 | `WantedBy=default.target` | Start the service automatically when you log in. |
 :::

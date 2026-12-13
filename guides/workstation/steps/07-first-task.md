@@ -1,5 +1,6 @@
 +++
 title = "Give {{ agent.name }} its first task"
+when = "goal=agent"
 +++
 ::: when agent=goose
 Goose can read and write files and run commands in the directory where you start it. It asks before each action, because you set `GOOSE_MODE=approve`.
