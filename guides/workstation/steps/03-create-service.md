@@ -53,7 +53,12 @@ Exec=-hf {{ hardware.model_hf }} \
      --ctx-size {{ hardware.ctx }} {{ hardware.extra_args }}\
      --n-gpu-layers all \
      --flash-attn on \
+::: when goal=agent
+     {{ hardware.thinking_args }}
+:::
+::: when goal=editor
      {{ goal.mode_args }}
+:::
 
 [Service]
 TimeoutStartSec=900
@@ -98,7 +103,7 @@ WantedBy=default.target
 | `--temp`, `--top-p`, `--top-k`, `--min-p`, `--presence-penalty` | The sampling settings Qwen recommends when reasoning is off. They control how the model chooses each word. |
 :::
 ::: when goal=agent
-| `--temp`, `--top-p`, `--top-k`, `--min-p` | The sampling settings Qwen recommends for coding with reasoning. They control how the model chooses each word. |
+| `--temp`, `--top-p`, `--top-k`, `--min-p` | {{ hardware.thinking_desc }} They control how the model chooses each word. |
 :::
 | `TimeoutStartSec=900` | Give the service up to 15 minutes to start, in case the image needs to be downloaded again. |
 | `WantedBy=default.target` | Start the service automatically when you log in. |

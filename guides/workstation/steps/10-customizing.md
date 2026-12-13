@@ -25,10 +25,10 @@ systemctl --user restart llama-server
 ::: when goal=editor
 ### Turning reasoning on
 
-With reasoning off, {{ hardware.model_name }} answers right away. For difficult questions, such as tracking down a subtle bug or planning a large change, reasoning first gives noticeably better answers, at the cost of a wait before each reply. To turn it on, replace the settings at the end of the `Exec=` line with these, which Qwen recommends for coding with reasoning:
+With reasoning off, {{ hardware.model_name }} answers right away. For difficult questions, such as tracking down a subtle bug or planning a large change, reasoning first gives noticeably better answers, at the cost of a wait before each reply. To turn it on, replace the settings at the end of the `Exec=` line with these, which Qwen recommends for this model with reasoning on:
 
 ```
---temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0
+{{ hardware.thinking_args }}
 ```
 :::
 

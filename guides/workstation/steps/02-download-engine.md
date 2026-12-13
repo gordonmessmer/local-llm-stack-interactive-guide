@@ -7,7 +7,7 @@ The llama.cpp project publishes official container images with everything needed
 podman pull ghcr.io/ggml-org/llama.cpp:{{ hardware.image }}-{{ vars.llama_tag }}
 ```
 
-The tag `{{ vars.llama_tag }}` is a specific llama.cpp build. Using a fixed build means the engine changes only when you decide to update it (see [Keeping up to date](#keeping-up-to-date)).
+The tag `{{ vars.llama_tag }}` is a specific stable release of llama.cpp. Using a fixed release means the engine changes only when you decide to update it (see [Keeping up to date](#keeping-up-to-date)).
 
 ::: details Why {{ hardware.backend }}?
 ::: when hardware=radeon-24,radeon-32
